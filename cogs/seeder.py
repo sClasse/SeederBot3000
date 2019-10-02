@@ -3,7 +3,7 @@ from discord.ext import commands
 
 import config
 import asyncio
-import functions
+import functions as f
 
 
 async def is_seeder(ctx):
@@ -19,7 +19,7 @@ class Seeder(commands.Cog, name="SeederCog"):
 
     @commands.check(is_seeder)
     @commands.command()
-    async def seed(self, ctx, csv_file):
+    async def seed(self, ctx):
         """This command accepts a csv file to use for the seeding process"""
 
         await ctx.send("Please send the attendee csv file.")
@@ -28,7 +28,7 @@ class Seeder(commands.Cog, name="SeederCog"):
             return m.author.id == ctx.author.id and m.channel.id == ctx.channel.id
 
         try:
-            await_message = await self.bot.wait_for(
+            csv_message = await self.bot.wait_for(
                 "message", check=check_attachment, timeout=120.0
             )
         except asyncio.TimeoutError:
@@ -37,15 +37,28 @@ class Seeder(commands.Cog, name="SeederCog"):
             )
             return
 
-        if not await_message.attachments:
+        if not csv_message.attachments:
             await ctx.send(
                 f"{ctx.author.mention} You didn't send an attachment. Aborting."
             )
             return
 
-       scrape_web(parse_csv(csv_file))
+        if not csv_message.attachments[0].filename.endswith(".csv"):
+            await ctx.send(
+                f"{ctx.author.mention} You did not send a replay file. Aborting."
+            )
+            return
 
-        return  # csv file here
+        players = f.parse_csv(csv_message)
+        players = await f.scrape_web(players)
+        players = f.average(players)
+        players = f.sort(players)
+        players.output()
+        with open("Seeded.csv", "rb") as fp:
+            await ctx.send(file=discord.File(fp, "Seeded.csv"))
+        await ctx.send(f"{ctx.author.mention}")
+
+        return
 
 
 def setup(bot):
