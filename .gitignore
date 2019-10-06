@@ -1,6 +1,3 @@
 geckodriver.exe
 geckodriver.log
-pipfile
-pipfile.lock
-requirements.txt
-*.csv
+
