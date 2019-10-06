@@ -6,7 +6,7 @@ import asyncio
 
 
 # Define the cogs to be loaded at bot startup.
-initial_cogs = ["cogs.seeder"]
+initial_cogs = ["cogs.seeder", "cogs.owner"]
 
 if __name__ in "__main__":
     bot = commands.Bot(

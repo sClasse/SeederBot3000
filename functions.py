@@ -11,8 +11,8 @@ import csv
 import config
 
 
-def parse_csv(csv_file):
-    with open("csv_file", "r") as csv_file:
+def parse_csv(file_location):
+    with open(file_location, "r") as csv_file:
         csv_reader = csv.DictReader(csv_file)
 
         # Create a list to store each player's data
@@ -37,7 +37,7 @@ def parse_csv(csv_file):
     return players
 
 
-async def scrape_web(players):
+def scrape_web(players):
     async with aiohttp.ClientSession() as session:
         for player in players:
             # Checking if the player is using a steam, psn, or xboxlive account.
@@ -52,10 +52,12 @@ async def scrape_web(players):
             # Pull all the html content for a player from TRN
             # source = requests.get(trnURL).text
 
-            async with session.get(trnURL) as resp:
+            async with session.get(trnURL, timeout=30) as resp:
+
+                html = await resp.read()
 
                 # Store the html text
-                soup = BeautifulSoup(resp, "lxml")
+                soup = BeautifulSoup(html, "lxml")
 
                 # Check if the players ID was incorrect or not tracked on TRN.
                 if soup.find("div", id=config.current_season) is None:
@@ -89,7 +91,9 @@ async def scrape_web(players):
                         .startswith("Ranked Standard")
                     ):
                         # Pull the MMR data for the Standard playlist
-                        rank = table.find_all_next("tr")[n].find_all_next("td")[3].text
+                        rank = (
+                            table.find_all_next("tr")[n].find_all_next("td")[3].text
+                        )
                         break
                     else:
                         n += 1
@@ -111,6 +115,7 @@ async def scrape_web(players):
                 # Store the player in the list of players.
                 players.append(player)
         session.close()
+
     return players
 
 

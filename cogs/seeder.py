@@ -1,5 +1,6 @@
 import discord
 from discord.ext import commands
+from datetime import date
 
 import config
 import asyncio
@@ -49,8 +50,17 @@ class Seeder(commands.Cog, name="SeederCog"):
             )
             return
 
-        players = f.parse_csv(csv_message)
-        players = await f.scrape_web(players)
+        today = date.today()
+        today = today.strftime("%b-%d-%Y")
+
+        await csv_message.attachments[0].save(
+            f"CSV_Files/{csv_message.author.id}_{today}_attendee_list.csv"
+        )
+
+        file_location = f"CSV_Files/{csv_message.author.id}_{today}_attendee_list.csv"
+
+        players = f.parse_csv(file_location)
+        players = f.scrape_web(players)
         players = f.average(players)
         players = f.sort(players)
         players.output()
