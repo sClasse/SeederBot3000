@@ -43,23 +43,23 @@ async def soup(html):
     return soup
 
 
-async def parse_rank(soup, player):
+async def parse_rank(soupy, player):
     # Check if the players ID was incorrect or not tracked on TRN.
-    if soup.find("div", id=config.current_season) is None:
+    if soupy.find("div", id=config.current_season) is None:
         player["Rank"] = "Invalid ID"
-        return player
+        return
 
     # Check if account is fresh and has no reward level which breaks absolutely everything.
-    elif len(soup.find_all("table", class_="card-table items")) < 2:
+    elif len(soupy.find_all("table", class_="card-table items")) < 2:
         table = (
-            soup.find("div", id=config.current_season)
+            soupy.find("div", id=config.current_season)
             .select("table")[0]
             .find_next("tbody")
         )
     else:
         # Find and store the specific table body we need
         table = (
-            soup.find("div", id=config.current_season)
+            soupy.find("div", id=config.current_season)
             .select("table")[1]
             .find_next("tbody")
         )
@@ -82,7 +82,7 @@ async def parse_rank(soup, player):
     # If the Standard playlist isn't found, that player hasn't played the Standard playlist.
     if n == 10:
         player["Rank"] = "Player has not played the Standard Playlist"
-        return player
+        return
 
     # Remove any excess whitespace from the string
     rank = rank.strip()
@@ -92,7 +92,7 @@ async def parse_rank(soup, player):
     rank = rank.replace(",", "")
     # Store the Standard MMR value for the player
     player["Rank"] = int(rank)
-    return player
+    return
 
 
 async def player_url(players):
@@ -111,7 +111,6 @@ async def player_url(players):
             player[
                 "URL"
             ] = f'https://rocketleague.tracker.network/profile/xbox/{player["ID"][9:]}'
-        players.append(player)
     return players
 
 
@@ -119,18 +118,15 @@ async def scrape_web(players):
     players = await player_url(players)
 
     async def create_session():
-        async with aiohttp.ClientSession() as session:
+        connector = aiohttp.TCPConnector(limit=10)
+        async with aiohttp.ClientSession(connector=connector) as session:
             for player in players:
                 html = await fetch(session, player["URL"])
-                soup = await soup(html)
-                players.append(await parse_rank(soup, player))
+                soupy = await soup(html)
+                await parse_rank(soupy, player)
             return await session.close()
 
-    loop = asyncio.get_event_loop()
-    try:
-        loop.run_until_complete(create_session())
-    except:
-        pass
+    await create_session()
     return players
 
 
@@ -140,7 +136,7 @@ def average(players):
     fullteam = False
     for player in players:
         # Check for a player with an invalid ID.
-        if player["Rank"] is int:
+        if isinstance(player["Rank"], int):
             average.append(player["Rank"])
         # Check for a player with an inactive Standard playist
         else:
@@ -168,7 +164,7 @@ def sort(players):
 
 def output(players):
     with open("Seeded.csv", "w", newline="") as new_file:
-        fieldnames = ["Name", "Team", "Inc_Team", "ID", "Rank", "Team Average"]
+        fieldnames = ["Name", "Team", "Inc_Team", "ID", "Rank", "Team Average", "URL"]
 
         csv_writer = csv.DictWriter(new_file, fieldnames=fieldnames)
 

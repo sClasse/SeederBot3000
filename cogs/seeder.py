@@ -61,9 +61,9 @@ class Seeder(commands.Cog, name="SeederCog"):
 
         players = f.parse_csv(file_location)
         players = await f.scrape_web(players)
-        players = f.average(players)
         players = f.sort(players)
-        players.output()
+        players = f.average(players)
+        f.output(players)
         with open("Seeded.csv", "rb") as fp:
             await ctx.send(file=discord.File(fp, "Seeded.csv"))
         await ctx.send(f"{ctx.author.mention}")
