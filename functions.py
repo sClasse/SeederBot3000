@@ -1,7 +1,3 @@
-# TODO Function for parsing original CSV file
-# TODO Function for looping through/finding peak rank data
-# TODO Function for outputting new sorted csv file
-
 import aiohttp
 import asyncio
 
@@ -37,85 +33,104 @@ def parse_csv(file_location):
     return players
 
 
+async def fetch(session, url):
+    async with session.get(url, timeout=30) as resp:
+        return await resp.text()
+
+
+async def soup(html):
+    soup = BeautifulSoup(html, "lxml")
+    return soup
+
+
+async def parse_rank(soup, player):
+    # Check if the players ID was incorrect or not tracked on TRN.
+    if soup.find("div", id=config.current_season) is None:
+        player["Rank"] = "Invalid ID"
+        return player
+
+    # Check if account is fresh and has no reward level which breaks absolutely everything.
+    elif len(soup.find_all("table", class_="card-table items")) < 2:
+        table = (
+            soup.find("div", id=config.current_season)
+            .select("table")[0]
+            .find_next("tbody")
+        )
+    else:
+        # Find and store the specific table body we need
+        table = (
+            soup.find("div", id=config.current_season)
+            .select("table")[1]
+            .find_next("tbody")
+        )
+
+    n = 0
+    # Check each <tr> for the standard Standard playlist
+    while n < 10:
+        # Check if the <tr> is for the Standard playlist
+        if (
+            table.find_all_next("tr")[n]
+            .find_all_next("td")[1]
+            .text.strip()
+            .startswith("Ranked Standard")
+        ):
+            # Pull the MMR data for the Standard playlist
+            rank = table.find_all_next("tr")[n].find_all_next("td")[3].text
+            break
+        else:
+            n += 1
+    # If the Standard playlist isn't found, that player hasn't played the Standard playlist.
+    if n == 10:
+        player["Rank"] = "Player has not played the Standard Playlist"
+        return player
+
+    # Remove any excess whitespace from the string
+    rank = rank.strip()
+    # Remove extra "Standard" text and newline from string
+    rank = rank[0:5] if rank[4] != "\n" else rank[0:3]
+    # Change rank from string to int
+    rank = rank.replace(",", "")
+    # Store the Standard MMR value for the player
+    player["Rank"] = int(rank)
+    return player
+
+
+async def player_url(players):
+    for player in players:
+        # Checking if the player is using a steam, psn, or xboxlive account.
+        # Player ID index start removes "xboxlive: ", "psn: ", or "steam: "
+        if player["ID"].startswith("steam"):
+            player[
+                "URL"
+            ] = f'https://rocketleague.tracker.network/profile/steam/{player["ID"][7:]}'
+        elif player["ID"].startswith("psn"):
+            player[
+                "URL"
+            ] = f'https://rocketleague.tracker.network/profile/ps/{player["ID"][5:]}'
+        elif player["ID"].startswith("xboxlive"):
+            player[
+                "URL"
+            ] = f'https://rocketleague.tracker.network/profile/xbox/{player["ID"][9:]}'
+        players.append(player)
+    return players
+
+
 def scrape_web(players):
-    async with aiohttp.ClientSession() as session:
-        for player in players:
-            # Checking if the player is using a steam, psn, or xboxlive account.
-            # Player ID index start removes "xboxlive: ", "psn: ", or "steam: "
-            if player["ID"].startswith("steam"):
-                trnURL = f'https://rocketleague.tracker.network/profile/steam/{player["ID"][7:]}'
-            elif player["ID"].startswith("psn"):
-                trnURL = f'https://rocketleague.tracker.network/profile/ps/{player["ID"][5:]}'
-            elif player["ID"].startswith("xboxlive"):
-                trnURL = f'https://rocketleague.tracker.network/profile/xbox/{player["ID"][9:]}'
+    players = await player_url(players)
 
-            # Pull all the html content for a player from TRN
-            # source = requests.get(trnURL).text
+    async def create_session():
+        async with aiohttp.ClientSession() as session:
+            for player in players:
+                html = await fetch(session, player["URL"])
+                soup = await soup(html)
+                players.append(await parse_rank(soup, player))
+            return await session.close()
 
-            async with session.get(trnURL, timeout=30) as resp:
-
-                html = await resp.read()
-
-                # Store the html text
-                soup = BeautifulSoup(html, "lxml")
-
-                # Check if the players ID was incorrect or not tracked on TRN.
-                if soup.find("div", id=config.current_season) is None:
-                    player["Rank"] = "Invalid ID"
-                    players.append(player)
-                    continue
-
-                # Check if account is fresh and has no reward level which breaks absolutely everything.
-                elif len(soup.find_all("table", class_="card-table items")) < 2:
-                    table = (
-                        soup.find("div", id=config.current_season)
-                        .select("table")[0]
-                        .find_next("tbody")
-                    )
-                else:
-                    # Find and store the specific table body we need
-                    table = (
-                        soup.find("div", id=config.current_season)
-                        .select("table")[1]
-                        .find_next("tbody")
-                    )
-
-                n = 0
-                # Check each <tr> for the standard Standard playlist
-                while n < 10:
-                    # Check if the <tr> is for the Standard playlist
-                    if (
-                        table.find_all_next("tr")[n]
-                        .find_all_next("td")[1]
-                        .text.strip()
-                        .startswith("Ranked Standard")
-                    ):
-                        # Pull the MMR data for the Standard playlist
-                        rank = (
-                            table.find_all_next("tr")[n].find_all_next("td")[3].text
-                        )
-                        break
-                    else:
-                        n += 1
-                # If the Standard playlist isn't found, that player hasn't played the Standard playlist.
-                if n == 10:
-                    player["Rank"] = "Player has not played the Standard Playlist"
-                    players.append(player)
-                    continue
-
-                # Remove any excess whitespace from the string
-                rank = rank.strip()
-                # Remove extra "Standard" text and newline from string
-                rank = rank[0:5] if rank[4] != "\n" else rank[0:3]
-                # Change rank from string to int
-                rank = rank.replace(",", "")
-                # Store the Standard MMR value for the player
-                player["Rank"] = int(rank)
-
-                # Store the player in the list of players.
-                players.append(player)
-        session.close()
-
+    loop = asyncio.get_event_loop()
+    try:
+        loop.run_until_complete(create_session())
+    except:
+        pass
     return players
 
 
