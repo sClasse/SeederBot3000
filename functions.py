@@ -115,7 +115,7 @@ async def player_url(players):
     return players
 
 
-def scrape_web(players):
+async def scrape_web(players):
     players = await player_url(players)
 
     async def create_session():

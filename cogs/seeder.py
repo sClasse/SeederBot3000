@@ -60,7 +60,7 @@ class Seeder(commands.Cog, name="SeederCog"):
         file_location = f"CSV_Files/{csv_message.author.id}_{today}_attendee_list.csv"
 
         players = f.parse_csv(file_location)
-        players = f.scrape_web(players)
+        players = await f.scrape_web(players)
         players = f.average(players)
         players = f.sort(players)
         players.output()
