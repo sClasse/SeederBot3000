@@ -1,3 +1,5 @@
+# TODO Add multiple roles/channels to config file
+# TODO Add printing each guild the bot is in and remove all roles printing.
 import discord
 from discord.ext import commands
 

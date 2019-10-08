@@ -111,6 +111,8 @@ async def player_url(players):
             player[
                 "URL"
             ] = f'https://rocketleague.tracker.network/profile/xbox/{player["ID"][9:]}'
+        elif player["ID"] is None:
+            player["URL"] = None
     return players
 
 
@@ -121,6 +123,8 @@ async def scrape_web(players):
         connector = aiohttp.TCPConnector(limit=10)
         async with aiohttp.ClientSession(connector=connector) as session:
             for player in players:
+                if player["URL"] is None:
+                    player["Rank"] = "No ID"
                 html = await fetch(session, player["URL"])
                 soupy = await soup(html)
                 await parse_rank(soupy, player)

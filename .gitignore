@@ -1,3 +1,4 @@
 geckodriver.exe
 geckodriver.log
-Seeded.csv
+*.csv
+CSV_Files/
