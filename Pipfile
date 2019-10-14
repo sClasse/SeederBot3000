@@ -6,8 +6,6 @@ verify_ssl = true
 [dev-packages]
 
 [packages]
-selenium = "==3.141.0"
-requests = "==2.21.0"
 beautifulsoup4 = "==4.7.1"
 discord-py = "==1.2.3"
 discord = "==1.0.1"
