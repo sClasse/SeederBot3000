@@ -31,7 +31,6 @@ if __name__ in "__main__":
         print("Bot online!")
         print(f"Name: {bot.user.name}")
         print(f"ID: {bot.user.id}")
-        print(" ".join([f"{f.name}: {f.id}," for f in bot.guilds[0].roles]))
         print(" ".join([c.name for c in bot.commands]))
 
     @bot.event

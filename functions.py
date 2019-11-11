@@ -19,17 +19,14 @@ def parse_csv(file_location):
             # Inc_Team removes "Accepted: " from the string.
             player = {
                 "Name": line["Short GamerTag"],
-                "Team": line["Playing with Rockets Completed Team"],
-                "Inc_Team": line["Playing with Rockets Incomplete Teams"][10:],
-                "ID": line["Connect"],
+                "Team": line["The Takeoff Qualifier #1 Completed Team"],
+                "ID": line["Connect"].split(",")[0],
             }
 
             players.append(player)
 
         # If the player is not signed up on a team, delete that player from the list.
-        players[:] = [
-            player for player in players if player["Team"] or player["Inc_Team"]
-        ]
+        players[:] = [player for player in players if player["Team"]]
     return players
 
 
@@ -49,18 +46,17 @@ async def parse_rank(soupy, player):
         player["Rank"] = "Invalid ID"
         return
 
-    # Check if account is fresh and has no reward level which breaks absolutely everything.
-    elif len(soupy.find_all("table", class_="card-table items")) < 2:
-        table = (
-            soupy.find("div", id=config.current_season)
-            .select("table")[0]
-            .find_next("tbody")
-        )
-    else:
-        # Find and store the specific table body we need
+    # Check for displayed reward level table or not
+    try:
         table = (
             soupy.find("div", id=config.current_season)
             .select("table")[1]
+            .find_next("tbody")
+        )
+    except:
+        table = (
+            soupy.find("div", id=config.current_season)
+            .select("table")[0]
             .find_next("tbody")
         )
 
@@ -110,8 +106,8 @@ async def player_url(players):
         elif player["ID"].startswith("xboxlive"):
             player[
                 "URL"
-            ] = f'https://rocketleague.tracker.network/profile/xbox/{player["ID"][9:]}'
-        elif player["ID"] is None:
+            ] = f'https://rocketleague.tracker.network/profile/xbox/{player["ID"][10:]}'
+        else:
             player["URL"] = None
     return players
 
@@ -142,7 +138,7 @@ def average(players):
         # Check for a player with an invalid ID.
         if isinstance(player["Rank"], int):
             average.append(player["Rank"])
-        # Check for a player with an inactive Standard playist
+        # Assign default value for players with no rank value in the standard playist.
         else:
             average.append(950)
 
@@ -162,13 +158,13 @@ def average(players):
 
 
 def sort(players):
-    players = sorted(players, key=lambda i: (i["Inc_Team"], i["Team"]))
+    players = sorted(players, key=lambda i: (i["Team"]))
     return players
 
 
 def output(players):
     with open("Seeded.csv", "w", newline="") as new_file:
-        fieldnames = ["Name", "Team", "Inc_Team", "ID", "Rank", "Team Average", "URL"]
+        fieldnames = ["Name", "Team", "ID", "Rank", "Team Average", "URL"]
 
         csv_writer = csv.DictWriter(new_file, fieldnames=fieldnames)
 
