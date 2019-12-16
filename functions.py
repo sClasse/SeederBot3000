@@ -1,3 +1,4 @@
+#TODO Create a better way to identify the team name column by id instead of header title. 
 import aiohttp
 import asyncio
 
@@ -5,30 +6,6 @@ from bs4 import BeautifulSoup
 
 import csv
 import config
-
-
-def parse_csv(file_location):
-    with open(file_location, "r") as csv_file:
-        csv_reader = csv.DictReader(csv_file)
-
-        # Create a list to store each player's data
-        players = []
-
-        for line in csv_reader:
-            # Store relevant individual player data.
-            # Inc_Team removes "Accepted: " from the string.
-            player = {
-                "Name": line["Short GamerTag"],
-                "Team": line["The Takeoff Qualifier #1 Completed Team"],
-                "ID": line["Connect"].split(",")[0],
-            }
-
-            players.append(player)
-
-        # If the player is not signed up on a team, delete that player from the list.
-        players[:] = [player for player in players if player["Team"]]
-    return players
-
 
 async def fetch(session, url):
     async with session.get(url, timeout=30) as resp:
@@ -91,77 +68,71 @@ async def parse_rank(soupy, player):
     return
 
 
-async def player_url(players):
-    for player in players:
-        # Checking if the player is using a steam, psn, or xboxlive account.
-        # Player ID index start removes "xboxlive: ", "psn: ", or "steam: "
-        if player["ID"].startswith("steam"):
-            player[
-                "URL"
-            ] = f'https://rocketleague.tracker.network/profile/steam/{player["ID"][7:]}'
-        elif player["ID"].startswith("psn"):
-            player[
-                "URL"
-            ] = f'https://rocketleague.tracker.network/profile/ps/{player["ID"][5:]}'
-        elif player["ID"].startswith("xboxlive"):
-            player[
-                "URL"
-            ] = f'https://rocketleague.tracker.network/profile/xbox/{player["ID"][10:]}'
-        else:
-            player["URL"] = None
-    return players
+async def player_url(teams):
+    for team in teams:
+        for player in team["Players"]:
+            # Checking if the player is using a steam, psn, or xboxlive account.
+            # Player ID index start removes "xboxlive: ", "psn: ", or "steam: "
+            if player["connectedAccounts"]["steam"]:
+                player[
+                    "URL"
+                ] = f'https://rocketleague.tracker.network/profile/steam/{player["connectedAccounts"]["steam"]["value"]}'
+            elif player["connectedAccounts"]["psn"]:
+                player[
+                    "URL"
+                ] = f'https://rocketleague.tracker.network/profile/ps/{player["connectedAccounts"]["psn"]["value"]}'
+            elif player["connectedAccounts"]["xbox"]:
+                player[
+                    "URL"
+                ] = f'https://rocketleague.tracker.network/profile/xbox/{player["connectedAccounts"]["xbox"]["value"]}'
+            else:
+                player["URL"] = None
+        return teams
 
 
-async def scrape_web(players):
-    players = await player_url(players)
+async def scrape_web(teams):
+    teams = await player_url(teams)
 
     async def create_session():
         connector = aiohttp.TCPConnector(limit=10)
         async with aiohttp.ClientSession(connector=connector) as session:
-            for player in players:
-                if player["URL"] is None:
-                    player["Rank"] = "No ID"
-                html = await fetch(session, player["URL"])
-                soupy = await soup(html)
-                await parse_rank(soupy, player)
+            for team in teams:    
+                for player in team["Players"]:
+                    if player["URL"] is None:
+                        player["Rank"] = "No ID found."
+                    html = await fetch(session, player["URL"])
+                    soupy = await soup(html)
+                    await parse_rank(soupy, player)
             return await session.close()
 
     await create_session()
-    return players
+    return teams
 
 
-def average(players):
-    average = []
-    counter = 0
-    fullteam = False
-    for player in players:
-        # Check for a player with an invalid ID.
-        if isinstance(player["Rank"], int):
-            average.append(player["Rank"])
-        # Assign default value for players with no rank value in the standard playist.
-        else:
-            average.append(950)
+async def average(teams):
+    for team in teams:
+        team["Average"] = 0
+        for player in team["Players"]:
+            # Check for a player with an invalid ID.
+            if isinstance(player["Rank"], int):
+                team["Average"] += player["Rank"]
+            # Assign default value for players with no rank value in the standard playist.
+            else:
+                team["Average"] += 950
+        team["Average"] = int(team["Average"] / len(team["Players"]))
+    return teams
 
-        if player["Team"] is players[-1]["Team"]:
-            fullteam = True
-        # Check to see if the next players team matches
-        elif player["Team"] != players[counter + 1]["Team"]:
-            fullteam = True
-        # Calculate the average MMR of the team
-        if fullteam is True:
-            player["Team Average"] = int(sum(average) / len(average))
-            average = []
-            fullteam = False
-
-        counter += 1
-    return players
-
-
+    
+# This is used for sorting the players alphabetically by their teams. In order to
+# make average calc easier. 
+# Not needed anymore since I have API access.
 def sort(players):
     players = sorted(players, key=lambda i: (i["Team"]))
     return players
-
-
+    
+# This is used for wrting the new csv file with the manipulated data and 
+# uploading it to discord for the user to download.
+# No longer needed since I have API access.
 def output(players):
     with open("Seeded.csv", "w", newline="") as new_file:
         fieldnames = ["Name", "Team", "ID", "Rank", "Team Average", "URL"]
@@ -173,3 +144,29 @@ def output(players):
         for item in players:
             csv_writer.writerow(item)
     return
+
+def parse_csv(file_location):
+    '''
+    This function will parse the csv file from the attendee list from smash.gg
+    Not used anymore since I have access to the API now. 
+    '''
+    with open(file_location, "r") as csv_file:
+        csv_reader = csv.DictReader(csv_file)
+
+        # Create a list to store each player's data
+        players = []
+
+        for line in csv_reader:
+            # Store relevant individual player data.
+            # Inc_Team removes "Accepted: " from the string.
+            player = {
+                "Name": line["Short GamerTag"],
+                "Team": line["The Takeoff Qualifier #1 Completed Team"],
+                "ID": line["Connect"].split(",")[0],
+            }
+
+            players.append(player)
+
+        # If the player is not signed up on a team, delete that player from the list.
+        players[:] = [player for player in players if player["Team"]]
+    return players

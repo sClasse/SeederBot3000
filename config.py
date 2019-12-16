@@ -1,5 +1,5 @@
-bot_token = "NjI2OTQ4OTcwOTUzOTY1NTk5.XY1ipw.ORcisdNSf0nuS28pUcDltZZ2QR0"
-channel_id = 630618138500661248
-seeder_role = 375365882282770433
-errors_channel = 630618138500661248
-current_season = "season-12"
+bot_token = "NjQ3OTg4OTE4OTI2NDQyNTA2.Xdnsww.o5oShJYhLEVZhRMenHCLu7xNW1E"
+smashgg_API = "387509fbbbf7cc6bd5ab3c06a37c09fd"
+errors_channel = 623696731728773146
+current_season = "season-13"
+smashgg_API_version = "alpha"
