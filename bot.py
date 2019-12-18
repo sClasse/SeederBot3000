@@ -12,7 +12,7 @@ initial_cogs = ["cogs.seeder", "cogs.owner"]
 
 if __name__ in "__main__":
     bot = commands.Bot(
-        command_prefix="?", description="Seeder Bot 3000. Created by Classé"
+        command_prefix="?", description="Seeder Bot 3000. Created by Classe"
     )
 
     # Remove default help command.

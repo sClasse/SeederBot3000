@@ -14,7 +14,7 @@ def findSeeds(phaseId):
         query GetPhaseSeeds($phaseId: ID!) {
             phase(id: $phaseId) {
                 numSeeds
-                seeds(query: {page: 1, perPage: 2})
+                seeds(query: {page: 1, perPage: 110})
                     {
                     pageInfo {
                         total
