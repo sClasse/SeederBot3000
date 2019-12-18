@@ -39,7 +39,6 @@ def findSeeds(phaseId):
         }
     )
     seeds = json.loads(data)
-    print(seeds)
     if 'errors' in seeds:
         return print(f"Error: {seeds['errors']}")
     else:
@@ -49,7 +48,7 @@ def plantSeeds(phaseId, seeds):
 # This function will upload the new seeds directly to smash.gg
 # The seeds list must be exactly "seeds[seedId: ID!, seedNum: ID!, phaseGroupId: ID]"
     status = create_client().execute('''
-        mutation UpdatePhaseSeeding($phaseId: ID!, $seedMapping: [UpdatePhaseSeedInfo]!) {
+        mutation UpdatePhaseSeeding ($phaseId: ID!, $seedMapping: [UpdatePhaseSeedInfo]!) {
             updatePhaseSeeding(phaseId: $phaseId, seedMapping: $seedMapping) {
                 id
             }

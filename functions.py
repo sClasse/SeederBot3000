@@ -73,7 +73,9 @@ async def player_url(teams):
         for player in team["Players"]:
             # Checking if the player is using a steam, psn, or xboxlive account.
             # Player ID index start removes "xboxlive: ", "psn: ", or "steam: "
-            if player["connectedAccounts"]["steam"]:
+            if player["connectedAccounts"] is None:
+                player["URL"] = None
+            elif "steam" in player["connectedAccounts"]:
                 player[
                     "URL"
                 ] = f'https://rocketleague.tracker.network/profile/steam/{player["connectedAccounts"]["steam"]["value"]}'
@@ -85,9 +87,7 @@ async def player_url(teams):
                 player[
                     "URL"
                 ] = f'https://rocketleague.tracker.network/profile/xbox/{player["connectedAccounts"]["xbox"]["value"]}'
-            else:
-                player["URL"] = None
-        return teams
+    return teams
 
 
 async def scrape_web(teams):
@@ -100,6 +100,7 @@ async def scrape_web(teams):
                 for player in team["Players"]:
                     if player["URL"] is None:
                         player["Rank"] = "No ID found."
+                        continue
                     html = await fetch(session, player["URL"])
                     soupy = await soup(html)
                     await parse_rank(soupy, player)

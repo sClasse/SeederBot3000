@@ -62,9 +62,8 @@ class Seeder(commands.Cog, name="SeederCog"):
         players = []
         teams = []
 # I think I should just make this a class with it's own methods.
-        print(nodes)
-        team = {}
         for node in nodes:
+            team = {}
             team["Name"] = node["entrant"]["name"]
             team["Seed"] = node["seedNum"]
             team["SeedID"] = node["id"]
@@ -81,8 +80,8 @@ class Seeder(commands.Cog, name="SeederCog"):
         print("Average calculation completed for all teams.")
         
         print("Organizing new seeds...")
-        count = 0
-        teams = sorted(teams, key=lambda i: (i["Average"]))
+        count = 1
+        teams = sorted(teams, key=lambda i: (i["Average"]), reverse=True)
         for team in teams:
             team["Seed"] = count
             count += 1
