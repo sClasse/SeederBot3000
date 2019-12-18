@@ -75,15 +75,15 @@ async def player_url(teams):
             # Player ID index start removes "xboxlive: ", "psn: ", or "steam: "
             if player["connectedAccounts"] is None:
                 player["URL"] = None
-            elif player["connectedAccounts"]["steam"]:
+            elif "steam" in player["connectedAccounts"]:
                 player[
                     "URL"
                 ] = f'https://rocketleague.tracker.network/profile/steam/{player["connectedAccounts"]["steam"]["value"]}'
-            elif player["connectedAccounts"]["psn"]:
+            elif "psn" in player["connectedAccounts"]:
                 player[
                     "URL"
                 ] = f'https://rocketleague.tracker.network/profile/ps/{player["connectedAccounts"]["psn"]["value"]}'
-            elif player["connectedAccounts"]["xbox"]:
+            elif "xbox" in player["connectedAccounts"]:
                 player[
                     "URL"
                 ] = f'https://rocketleague.tracker.network/profile/xbox/{player["connectedAccounts"]["xbox"]["value"]}'
