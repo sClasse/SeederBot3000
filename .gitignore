@@ -1,4 +1,3 @@
-geckodriver.exe
-geckodriver.log
-*.csv
-CSV_Files/
+__pycache__/
+config.py
+data.json
