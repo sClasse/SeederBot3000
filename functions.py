@@ -1,4 +1,3 @@
-#TODO Create a better way to identify the team name column by id instead of header title. 
 import aiohttp
 import asyncio
 

@@ -7,19 +7,35 @@ def create_client():
     client = GraphQLClient('https://api.smash.gg/gql/' + smashgg_API_version)
     client.inject_token('Bearer ' + smashgg_API)
     return client
-    
-def findSeeds(phaseId):
-# This function is for grabbing the initial seeded list of teams and players for manipulation.
-    data = create_client().execute('''
-        query GetPhaseSeeds($phaseId: ID!) {
-            phase(id: $phaseId) {
-                numSeeds
-                seeds(query: {page: 1, perPage: 110})
-                    {
+
+def totalNumPages(phaseId):
+    total = create_client().execute('''
+        query GetTotalPages($phaseId: ID!){
+            phase(id: $phaseId){
+                seeds(query: {perPage: 1}){
                     pageInfo {
-                        total
                         totalPages
                     }
+                }
+            }
+        }''',
+        {
+            "phaseId": phaseId
+        }
+    )
+    total = json.loads(total)
+    if 'errors' in total:
+        return print(f"Error: {total['errors']}")
+    else:
+        return int(total["data"]["phase"]["seeds"]["pageInfo"]["totalPages"])
+
+def findSeeds(phaseId, page):
+# This function is for grabbing the initial seeded list of teams and players for manipulation.
+    data = create_client().execute('''
+        query GetPhaseSeeds($phaseId: ID!, $page: Int!) {
+            phase(id: $phaseId) {
+                seeds(query: {page: $page, perPage: 1})
+                    {
                     nodes {
                         id
                         seedNum
@@ -35,14 +51,15 @@ def findSeeds(phaseId):
                 }
             }''',
         {
-            "phaseId": phaseId
+            "phaseId": phaseId,
+            "page": page
         }
     )
     seeds = json.loads(data)
     if 'errors' in seeds:
         return print(f"Error: {seeds['errors']}")
     else:
-        return seeds
+        return seeds["data"]["phase"]["seeds"]["nodes"]
 
 def plantSeeds(phaseId, seeds):
 # This function will upload the new seeds directly to smash.gg
