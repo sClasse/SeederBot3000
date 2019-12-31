@@ -1,4 +1,3 @@
-#TODO Create status messages along the way such as: seeding complete, uploading seeds, etc.
 import discord
 from discord.ext import commands
 from datetime import date
