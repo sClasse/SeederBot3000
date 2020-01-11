@@ -82,10 +82,10 @@ async def player_url(teams):
                 player[
                     "URL"
                 ] = f'https://rocketleague.tracker.network/profile/ps/{player["connectedAccounts"]["psn"]["value"]}'
-            elif "xbox" in player["connectedAccounts"]:
+            elif "xboxlive" in player["connectedAccounts"]:
                 player[
                     "URL"
-                ] = f'https://rocketleague.tracker.network/profile/xbox/{player["connectedAccounts"]["xbox"]["value"]}'
+                ] = f'https://rocketleague.tracker.network/profile/xbox/{player["connectedAccounts"]["xboxlive"]["value"]}'
     return teams
 
 
