@@ -77,6 +77,9 @@ def plantSeeds(phaseId, seeds):
     )
     errorCheck = json.loads(status)
     if 'errors' in errorCheck:
-        return print(f"Error: {errorCheck['errors']}")
+        print(f"Error: {errorCheck['errors']}")
+        success = False
+        return success
     else:
-        return print("Success!")
+        success = True
+        return success

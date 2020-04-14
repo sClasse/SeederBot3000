@@ -53,10 +53,16 @@ class Seeder(commands.Cog, name="SeederCog"):
         
         await ctx.send("Starting to scrape data...", delete_after=5.0,)
         await ctx.send("This may take up to 10 minutes. Please be patient. An error message will be posted if something goes wrong.", delete_after=600.0,)
-        teams = await f.scrape_web(teams)
+        try:
+            teams = await f.scrape_web(teams)
+        except:
+            await ctx.send("An error occured while scraping data. Please notify Classe.", delete_after=5.0,)
         
         await ctx.send("Calculating average MMR per team...", delete_after=5.0,)
-        teams = await f.average(teams)
+        try:
+            teams = await f.average(teams)
+        except:
+            await ctx.send("An error occured while averaging teams MMR. Please notify Classe.", delete_after=5.0,)
         
         await ctx.send("Organizing new seeds...", delete_after=5.0,)
         count = 1
@@ -72,9 +78,14 @@ class Seeder(commands.Cog, name="SeederCog"):
                 "seedId": team["SeedID"],
                 "seedNum": team["Seed"]
             })
-        s.plantSeeds(phaseId, seeds)
-        
-        await ctx.send(f"{ctx.author.mention} Success! Seeds have been planted.")
+        success = s.plantSeeds(phaseId, seeds)
+        if success == True:
+            await ctx.send(f"{ctx.author.mention} Success! Seeds have been planted.")
+        elif success == False:
+            await ctx.send(f"{ctx.author.mention} An error occured while uploading seeds. Please notify Classe.")
+        else:
+            await ctx.send(f"{ctx.author.mention} Something extremely horrible happened. So bad in fact that none of the other error checks captured it. Ping Classe incessantly.")
+
 
 
 def setup(bot):
