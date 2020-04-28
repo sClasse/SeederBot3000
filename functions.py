@@ -74,6 +74,8 @@ async def player_url(teams):
             # Player ID index start removes "xboxlive: ", "psn: ", or "steam: "
             if player["connectedAccounts"] is None:
                 player["URL"] = None
+            elif "switch" in player["connectedAccounts"]:
+                player["URL"] = None
             elif "steam" in player["connectedAccounts"]:
                 player[
                     "URL"
