@@ -6,7 +6,8 @@ import smashapi as s
 import config
 import asyncio
 import functions as f
-
+import player as p
+import team as t
 
 class Seeder(commands.Cog, name="SeederCog"):
     def __init__(self, bot):
@@ -17,8 +18,9 @@ class Seeder(commands.Cog, name="SeederCog"):
     async def seed(self, ctx):
         """This command will start and finish the automated seeding process"""
 
-        await ctx.send("Please send the Phase ID number. This should be a six digit number found within the URL of the bracket or under the -Pools and Seeding- tab URL.")
-        await ctx.send("Using the following URL the phase id would be **706845**. <https://smash.gg/tournament/crimson-wings-weekly-6/events/crimson-wings-weekly/brackets/706845/1144897>")
+        await ctx.send("Please send the Phase ID number. This should be a six digit number found within the URL of the bracket OR under the -Pools and Seeding- tab URL.")
+        await ctx.send("Using the BRACKET url: **801113** <https://smash.gg/tournament/event-name/events/event/brackets/801113/1144897>")
+        await ctx.send("Using the POOLS AND SEEDING tab: **801113** <https://smash.gg/admin/tournament/event/seeding/477957/801113>")
    
     # Check to see if the the author and channel id match where the bot sent the message.
         def check_attachment(m):
@@ -42,42 +44,54 @@ class Seeder(commands.Cog, name="SeederCog"):
         while page <= total:
             seeds = s.findSeeds(phaseId, page)
             page += 1
-            for node in seeds:
-                team = {}
-                team["Name"] = node["entrant"]["name"]
-                team["Seed"] = node["seedNum"]
-                team["SeedID"] = node["id"]
-                team["Players"] = node["entrant"]["participants"]
-                team["Average"] = None
-                teams.append(team)
+        for node in seeds:
+            players = []
+            for item in node["entrant"]["participants"]:
+                if item["connectedAccounts"] is None:
+                    players.append(p.Player(item["gamerTag"], "None"))
+                    continue
+                players.append(p.Player(item["gamerTag"], 
+                item["connectedAccounts"]))
+                
+            teams.append(t.Team(node["entrant"]["name"], 
+            node["seedNum"], node["id"], 
+            players))
         
-        await ctx.send("Starting to scrape data...", delete_after=5.0,)
+        await ctx.send("Starting to parse MMR...", delete_after=10.0,)
         await ctx.send("This may take up to 10 minutes. Please be patient. An error message will be posted if something goes wrong.", delete_after=600.0,)
+
         try:
             teams = await f.scrape_web(teams)
         except:
-            await ctx.send("An error occured while scraping data. Please notify Classe.", delete_after=5.0,)
+            await ctx.send("An error occured while scraping data. Please notify Classe.", delete_after=10.0,)
         
-        await ctx.send("Calculating average MMR per team...", delete_after=5.0,)
+        await ctx.send("Calculating average MMR per team...", delete_after=10.0,)
         try:
-            teams = await f.average(teams)
+            for team in teams:
+                team.average()
         except:
             await ctx.send("An error occured while averaging teams MMR. Please notify Classe.", delete_after=5.0,)
         
-        await ctx.send("Organizing new seeds...", delete_after=5.0,)
+        await ctx.send("Organizing new seeds...", delete_after=10.0,)
         count = 1
-        teams = sorted(teams, key=lambda i: (i["Average"]), reverse=True)
+        teams = sorted(teams, key=lambda i: (i.rankavg), reverse=True)
         for team in teams:
-            team["Seed"] = count
+            team.seed = count
             count += 1
         
-        await ctx.send("Planting new seeds...", delete_after=5.0,)
+        await ctx.send("Planting new seeds...", delete_after=10.0,)
         seeds = []
         for team in teams:
             seeds.append({
-                "seedId": team["SeedID"],
-                "seedNum": team["Seed"]
+                "seedId": team.seedID,
+                "seedNum": team.seed
             })
+            for player in team.players:
+                if player.rank is None:
+                    await ctx.send(f"**{player.name}** did not have an MMR value. Double check seed placement for Team: __{team.name}__.")
+                if player.platform is None:
+                    await ctx.send(f"**{player.name}** does not have a platform linked. Unable to check MMR. Double check seed placement for Team: __{team.name}__.")
+                    
         success = s.plantSeeds(phaseId, seeds)
         if success == True:
             await ctx.send(f"{ctx.author.mention} Success! Seeds have been planted.")

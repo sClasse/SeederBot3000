@@ -12,7 +12,7 @@ def totalNumPages(phaseId):
     total = create_client().execute('''
         query GetTotalPages($phaseId: ID!){
             phase(id: $phaseId){
-                seeds(query: {perPage: 1}){
+                seeds(query: {perPage: 100}){
                     pageInfo {
                         totalPages
                     }
@@ -34,7 +34,7 @@ def findSeeds(phaseId, page):
     data = create_client().execute('''
         query GetPhaseSeeds($phaseId: ID!, $page: Int!) {
             phase(id: $phaseId) {
-                seeds(query: {page: $page, perPage: 1})
+                seeds(query: {page: $page, perPage: 100})
                     {
                     nodes {
                         id
