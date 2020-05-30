@@ -61,7 +61,7 @@ class Seeder(commands.Cog, name="SeederCog"):
         await ctx.send("This may take up to 10 minutes. Please be patient. An error message will be posted if something goes wrong.", delete_after=600.0,)
 
         try:
-            teams = await f.scrape_web(teams)
+            teams = await f.get_player_rank(teams)
         except:
             await ctx.send("An error occured while scraping data. Please notify Classe.", delete_after=10.0,)
         
@@ -88,9 +88,10 @@ class Seeder(commands.Cog, name="SeederCog"):
             })
             for player in team.players:
                 if player.rank is None:
+                    if player.platform is None:
+                        await ctx.send(f"**{player.name}** does not have a platform linked. Unable to check MMR. Double check seed placement for Team: __{team.name}__.")
+                        continue
                     await ctx.send(f"**{player.name}** did not have an MMR value. Double check seed placement for Team: __{team.name}__.")
-                if player.platform is None:
-                    await ctx.send(f"**{player.name}** does not have a platform linked. Unable to check MMR. Double check seed placement for Team: __{team.name}__.")
                     
         success = s.plantSeeds(phaseId, seeds)
         if success == True:

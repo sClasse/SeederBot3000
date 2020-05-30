@@ -94,24 +94,54 @@ def other(stmt, params=None, return_id=False):
 def checkMMR(platform_id):
     """
     This function is for checking if a player exists within the database and
-    if they have an MMR value.
+    returning their MMR value, if they have one.
     \nParams:
-        platform_id -> Steam, Xbox, or PSN ID 
+        platform_id -> Steam, Xbox, or PSN ID -str-
     """
 
     query = 'SELECT peak_MMR FROM BubbleData.players WHERE platform_id=?'
 
     player_MMR = select(query, (platform_id, ))
     return player_MMR
-
-
-def change_player_team(player, team=None):
+    
+def check_player(platform_id):
     """
-    This function is for updating a players team.
+    This function will check if a player already exists in the database
+    It should not be possible for two unique players to share the same 
+    platform_id.
     \nParams:
-        player -> ID of the player
-        team -> ID of the team
+        platform_id -> Steam, Xbox, or PSN ID -str-
+    """
+    
+    query = 'SELECT * FROM BubbleData.players WHERE platform_id=?'
+    
+    is_new_player = select(query, (platform_id, ))
+    if len(is_new_player) > 0:
+        return True
+    else:
+        return False
+
+
+def update_player_MMR(mmr, platform_id):
+    """
+    This function is for updating a players MMR.
+    \nParams:
+        mmr -> mmr value of the player -int-
+        platform_id -> platform_id of player -str-
     """
 
-    query = 'UPDATE players SET team=? WHERE discord_id=?'
-    return other(query, (team, player))
+    query = 'UPDATE BubbleData.players SET peak_MMR=? WHERE platform_id=?'
+    return other(query, (mmr, platform_id))
+    
+def add_player(player):
+    """
+    This function will add a player to the database.
+    \nParams:
+        player -> Player object -name, platform, platform_id, and MMR value-
+    """
+
+    if check_player(player.platform_id) is False:
+        query = 'INSERT INTO BubbleData.players (name, platform_id, peak_MMR) VALUES (?, ?, ?)'
+        return other(query, (player.name, player.platform_id, player.rank))
+    else:
+        return False

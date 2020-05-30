@@ -14,7 +14,7 @@ async def soup(html):
     soup = BeautifulSoup(html, "lxml")
     return soup
 
-async def scrape_web(teams):
+async def get_player_rank(teams):
 
     async def create_session():
         connector = aiohttp.TCPConnector(limit=10)
@@ -28,11 +28,12 @@ async def scrape_web(teams):
                     except:
                         player.rank = None
                     
-                    if player.rank is None or len(player.rank) == 0:
+                    if player.rank is None or len(player.rank) == 0 or player.rank == 0:
                         url = f"https://rocketleague.tracker.network/profile/{player.platform}/{player.platform_id}"
                         html = await fetch(session, url)
                         soupy = await soup(html)
                         player.parse_rank(soupy)
+                        d.add_player(player)
                     else:
                         player.rank = player.rank[0]['peak_MMR']
             return await session.close()
