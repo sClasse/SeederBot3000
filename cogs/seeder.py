@@ -58,7 +58,7 @@ class Seeder(commands.Cog, name="SeederCog"):
             players))
         
         await ctx.send("Starting to parse MMR...", delete_after=10.0,)
-        await ctx.send("This may take up to 10 minutes. Please be patient. An error message will be posted if something goes wrong.", delete_after=600.0,)
+        await ctx.send("This may take up to 10 minutes. Please be patient. An error message will be posted if something goes wrong.", delete_after=120.0,)
 
         try:
             teams = await f.get_player_rank(teams)
@@ -86,12 +86,14 @@ class Seeder(commands.Cog, name="SeederCog"):
                 "seedId": team.seedID,
                 "seedNum": team.seed
             })
+            rank_disparity = []
             for player in team.players:
-                if player.rank is None:
-                    if player.platform is None:
-                        await ctx.send(f"**{player.name}** does not have a platform linked. Unable to check MMR. Double check seed placement for Team: __{team.name}__.")
-                        continue
-                    await ctx.send(f"**{player.name}** did not have an MMR value. Double check seed placement for Team: __{team.name}__.")
+                if player.platform is None:
+                    await ctx.send(f"**{player.name}** does not have a platform linked. Unable to check MMR. Double check seed placement for Team: __{team.name}__.")
+                    continue
+                rank_disparity.append(player.rank)
+            if (max(rank_disparity) - min(rank_disparity)) >= 200:
+                await ctx.send(f"There are players on Team: **{team.name}** that have rank disparity. Review the spreadsheet for more details.")
                     
         success = s.plantSeeds(phaseId, seeds)
         if success == True:

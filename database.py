@@ -144,4 +144,4 @@ def add_player(player):
         query = 'INSERT INTO BubbleData.players (name, platform_id, peak_MMR) VALUES (?, ?, ?)'
         return other(query, (player.name, player.platform_id, player.rank))
     else:
-        return False
+        return update_player_MMR(player.rank, player.platform_id)
