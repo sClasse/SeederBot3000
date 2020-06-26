@@ -3,6 +3,7 @@ import asyncio
 import database as d
 
 from bs4 import BeautifulSoup
+import csv
 
 import config
 
@@ -40,3 +41,19 @@ async def get_player_rank(teams):
 
     await create_session()
     return teams
+    
+    
+    # Probably want to switch to using asyncio.Semephore(NumberValueHere) async with sem: for constant data retreival
+
+
+def seed_data_csv(teams):
+    with open('seeds.csv', 'w', newline='') as csvfile:
+        titles = ['Seed', 'Team Name', 'Average Rank', 'Player Name', 'Player Rank', 'Player Platform', 'Player Platform ID']
+        writer = csv.writer(csvfile)
+    
+        writer.writerow(titles)
+        for team in teams:
+            for player in team.players:
+                writer.writerow([team.seed, team.name, team.rankavg, player.name, player.rank, player.platform, f"https://rocketleague.tracker.network/profile/{player.platform}/{player.platform_id}"])
+        
+    return
