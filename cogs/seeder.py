@@ -91,13 +91,13 @@ class Seeder(commands.Cog, name="SeederCog"):
             rank_disparity = []
             for player in team.players:
                 if player.platform is None:
-                    await ctx.send(f"**{player.name}** does not have a platform linked. Unable to check MMR. Double check seed placement for Team: __{team.name}__.")
                     rank_disparity.append(0)
                     continue
                 rank_disparity.append(player.rank)
             if (max(rank_disparity) - min(rank_disparity)) >= 200:
-                await ctx.send(f"There are players on Team: **{team.name}** that have rank disparity. Review the spreadsheet for more details.")
-                
+                await ctx.send(f"Check **{team.name}** for rank disparity. Review the spreadsheet for more details.")
+            
+            # Create the csv file.    
             f.seed_data_csv(teams)
         
         # Seed the event on smash.gg or post that there was an error.            
