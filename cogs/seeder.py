@@ -64,6 +64,7 @@ class Seeder(commands.Cog, name="SeederCog"):
             teams = await f.get_player_rank(teams)
         except:
             await ctx.send("An error occured while scraping data. Please notify Classe.", delete_after=10.0,)
+        f.seed_data_csv(teams)
         
         await ctx.send("Calculating average MMR per team...", delete_after=10.0,)
         try:
@@ -94,7 +95,7 @@ class Seeder(commands.Cog, name="SeederCog"):
                     rank_disparity.append(0)
                     continue
                 rank_disparity.append(player.rank)
-            if (max(rank_disparity) - min(rank_disparity)) >= 200:
+            if (max(rank_disparity) - min(rank_disparity)) >= 250:
                 await ctx.send(f"Check **{team.name}** for rank disparity. Review the spreadsheet for more details.")
             
             # Create the csv file.    

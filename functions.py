@@ -18,7 +18,7 @@ async def soup(html):
 async def get_player_rank(teams):
 
     async def create_session():
-        connector = aiohttp.TCPConnector(limit=1)
+        connector = aiohttp.TCPConnector(limit=10)
         async with aiohttp.ClientSession(connector=connector) as session:
             for team in teams:    
                 for player in team.players:
