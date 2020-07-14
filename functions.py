@@ -24,19 +24,20 @@ async def get_player_rank(teams):
                 for player in team.players:
                     if player.platform is None:
                         continue
-                    try:
-                        player.rank = d.checkMMR(str(player.platform_id))
-                    except:
-                        player.rank = None
+                    player.rank = d.checkMMR(str(player.platform_id))
+                        
+                    if player.rank:
+                        player.rank = int(player.rank[0]['peak_MMR'])
+                        
+                    if not player.rank:
+                        player.rank = 0
                     
-                    if player.rank is None or len(player.rank) == 0 or player.rank == 0:
+                    if player.rank <= 1:
                         url = f"https://rocketleague.tracker.network/profile/{player.platform}/{player.platform_id}"
                         html = await fetch(session, url)
                         soupy = await soup(html)
                         player.parse_rank(soupy)
                         d.add_player(player)
-                    else:
-                        player.rank = player.rank[0]['peak_MMR']
             return await session.close()
 
     await create_session()

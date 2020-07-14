@@ -21,12 +21,13 @@ class Player:
     
     
     def parse_rank(self, soupy):
-        # Sometimes TRN spits out an empty list.
-        if not self.rank:
-            self.rank = 1
-            return
         
         # Check if the players ID was incorrect or not tracked on TRN.
+        if not soupy:
+            self.rank = 1
+        if not self.rank:
+            self.rank = 1
+        
         if soupy.find("div", id=Player.current_season) is None:
             self.rank = "Invalid ID"
             return

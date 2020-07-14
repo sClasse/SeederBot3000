@@ -88,27 +88,17 @@ class Seeder(commands.Cog, name="SeederCog"):
                 "seedNum": team.seed
             })
             
-            # Check for large difference in rank from highest and lowest players on a team.
-            rank_disparity = []
-            for player in team.players:
-                if player.platform is None:
-                    rank_disparity.append(0)
-                    continue
-                rank_disparity.append(player.rank)
-            if (max(rank_disparity) - min(rank_disparity)) >= 250:
-                await ctx.send(f"Check **{team.name}** for rank disparity. Review the spreadsheet for more details.")
-            
-            # Create the csv file.    
-            f.seed_data_csv(teams)
+        # Create the csv file.    
+        f.seed_data_csv(teams)
         
         # Seed the event on smash.gg or post that there was an error.            
-        success = s.plantSeeds(phaseId, seeds)
-        if success == True:
-            await ctx.send(f"{ctx.author.mention} Success! Seeds have been planted.", file=discord.File('seeds.csv'))
-        elif success == False:
-            await ctx.send(f"{ctx.author.mention} An error occured while uploading seeds. Please notify Classe.", file=discord.File('seeds.csv'))
-        else:
-            await ctx.send(f"{ctx.author.mention} Something extremely horrible happened. So bad in fact that none of the other error checks captured it. Ping Classe incessantly.")
+        #success = s.plantSeeds(phaseId, seeds)
+        #if success == True:
+        #    await ctx.send(f"{ctx.author.mention} Success! Seeds have been planted.", file=discord.File('seeds.csv'))
+        #elif success == False:
+        #    await ctx.send(f"{ctx.author.mention} An error occured while uploading seeds. Please notify Classe.", file=discord.File('seeds.csv'))
+        #else:
+        #    await ctx.send(f"{ctx.author.mention} Something extremely horrible happened. So bad in fact that none of the other error checks captured it. Ping Classe incessantly.")
 
 
 
