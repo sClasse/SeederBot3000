@@ -1,7 +1,7 @@
 beautifulsoup4==4.7.1
 discord-py==1.2.5
 discord==1.0.1
-aiohttp==3.5.4
+aiohttp==3.13.3
 lxml==4.3.4
 graphqlclient==0.2.4
 smashggpy==0.0.29
